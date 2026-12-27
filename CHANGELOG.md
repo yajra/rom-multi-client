@@ -2,6 +2,13 @@
 
 Release Please maintains new entries from Conventional Commits. Versions follow Semantic Versioning. Historical releases below were recorded before automation.
 
+## [1.7.1](https://github.com/yajra/rom-multi-client/compare/v1.7.0...v1.7.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **instances:** launch from private folders such as Downloads ([c339f72](https://github.com/yajra/rom-multi-client/commit/c339f72caba549059ba9d4af828b63009cde4378))
+
 ## [1.7.0](https://github.com/yajra/rom-multi-client/compare/v1.6.2...v1.7.0) (2026-11-20)
 
 
