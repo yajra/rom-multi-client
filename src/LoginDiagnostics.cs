@@ -167,14 +167,16 @@ public static class LoginDiagnostics
         // Bootstrap without an explicit environment so Windows supplies the
         // target user's folders, including on the first launch of a new profile.
         var targetIdentity = prepareWindowed ? await Probe(name) : null;
-        var start = InstanceAccounts.Configure(new ProcessStartInfo(Environment.ProcessPath!) {
-            WorkingDirectory = AppContext.BaseDirectory, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
-        }, name);
-        ConfigureProbeArguments(start, prepareWindowed, options);
-        if (targetIdentity != null) LoginBrowser.ConfigureProbe(start, targetIdentity);
-        Process process;
-        try { process = Process.Start(start) ?? throw new IOException("Windows could not verify the instance user."); }
-        finally { start.Password?.Dispose(); }
+        ProcessStartInfo Create(string executable)
+        {
+            var start = InstanceAccounts.Configure(new ProcessStartInfo(executable) {
+                WorkingDirectory = Path.GetDirectoryName(executable)!, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
+            }, name);
+            ConfigureProbeArguments(start, prepareWindowed, options);
+            if (targetIdentity != null) LoginBrowser.ConfigureProbe(start, targetIdentity);
+            return start;
+        }
+        var process = await Task.Run(() => SharedHelper.Start(Create));
         using (process)
         {
             var output = process.StandardOutput.ReadToEndAsync();

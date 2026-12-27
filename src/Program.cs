@@ -1052,6 +1052,26 @@ public static class SelfTest
             Check(Game.StartInfo(new Profile { Slot = 1 }, settings.GameFolder).ArgumentList.SequenceEqual(new[] { "-screen-fullscreen", "0", "-screen-width", "960", "-screen-height", "540" }),
                 "new and legacy instances launch windowed before separate login setup");
             Check(LoginBrowser.Command(@"C:\Launcher Folder\Launcher.exe", "ROInstanceSSO_test") == "\"C:\\Launcher Folder\\Launcher.exe\" --open-sso-url ROInstanceSSO_test \"%1\"", "SSO browser command quotes executable and URL");
+            Check(SharedHelper.IsInaccessible(new System.ComponentModel.Win32Exception(267)) && SharedHelper.IsInaccessible(new System.ComponentModel.Win32Exception(5))
+                && !SharedHelper.IsInaccessible(new System.ComponentModel.Win32Exception(1326)), "only folder access failures use the shared helper copy");
+            var sharedRoot = Path.Combine(Store.Root, "SharedHelper-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var helperSource = Path.Combine(Store.Root, "helper-source.bin");
+                File.WriteAllText(helperSource, "version one");
+                var firstHelper = SharedHelper.Prepare(helperSource, sharedRoot);
+                var rules = new DirectoryInfo(sharedRoot).GetAccessControl().GetAccessRules(true, true, typeof(System.Security.Principal.SecurityIdentifier))
+                    .Cast<System.Security.AccessControl.FileSystemAccessRule>().ToArray();
+                var users = rules.Where(r => r.IdentityReference.Value == "S-1-5-32-545").ToArray();
+                Check(users.Length == 1 && (users[0].FileSystemRights & ~System.Security.AccessControl.FileSystemRights.Synchronize) == System.Security.AccessControl.FileSystemRights.ReadAndExecute
+                    && rules.All(r => !r.IsInherited), "instance accounts can run but not change the shared helper");
+                File.WriteAllText(firstHelper, "tampered");
+                Check(SharedHelper.Prepare(helperSource, sharedRoot) == firstHelper && File.ReadAllText(firstHelper) == "version one", "a changed shared helper is replaced");
+                File.WriteAllText(helperSource, "version two");
+                var secondHelper = SharedHelper.Prepare(helperSource, sharedRoot);
+                Check(secondHelper != firstHelper && !File.Exists(firstHelper) && File.ReadAllText(secondHelper) == "version two", "launcher updates refresh the shared helper");
+            }
+            finally { if (Directory.Exists(sharedRoot)) Directory.Delete(sharedRoot, true); }
             var browserProbe = new ProcessStartInfo();
             browserProbe.Environment["USERPROFILE"] = @"C:\Users\LauncherOwner";
             browserProbe.Environment["LOCALAPPDATA"] = @"C:\Users\LauncherOwner\AppData\Local";

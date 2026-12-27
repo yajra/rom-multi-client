@@ -67,6 +67,8 @@ The self-tests cover instance mapping, titles, JSON round trips, duplicate profi
 
 Separate-user preparation first probes the loaded Windows profile without an explicit environment. The preparation helper then receives that verified user's profile and temporary folders, the browser pipe, and a private `DOTNET_BUNDLE_EXTRACT_BASE_DIR` under its local app data. Removing `TEMP` and `TMP` without supplying a bundle cache makes a single-file helper try to extract into `C:\Windows\.net` before managed code starts. The self-tests start a child helper with the browser environment; run them against the single-file build to cover this failure.
 
+Instance accounts cannot open the owner's private folders, so starting the helper from Downloads fails with Windows error 267 or 5. `SharedHelper.cs` then retries from a hash-verified copy in `%ProgramData%\ROInstanceLauncher-<owner SID>`, which other users can read and execute but not modify. To check this, run the single-file build from a folder under your user profile with `--verify-login-storage ro_winN` for an existing instance account; the result is written to `%TEMP%\ROInstanceLauncher-login-storage-check.txt`.
+
 Optional layout previews:
 
 ```powershell

@@ -108,7 +108,7 @@ Closing the launcher window hides it in the notification area. Double-click its 
 
 **Installed with Setup?** Settings offers **Download setup** when an update is available. Download and run the new Setup EXE, exiting the launcher from its tray first. Your profiles and running games are preserved. Uninstall removes the launcher and its shortcuts, while keeping profiles, instance accounts, and game files.
 
-**Portable EXE:** Keep it in a shared folder such as `C:\ROLauncher`, outside your private Downloads/Desktop folders. Portable copies use the updater below.
+**Portable EXE:** It can run from any folder, including Downloads. If the separate instance accounts cannot open that folder, the launcher keeps a read-only helper copy of itself under `C:\ProgramData\ROInstanceLauncher-<your Windows SID>`. Versions 1.7.0 and earlier must be kept in a shared folder such as `C:\ROLauncher`. Portable copies use the updater below.
 
 Open **Settings → Check for updates**. When a newer stable version is available, choose **Update and restart**. Automatic checks run at startup and every six hours when enabled; installation always waits for your action.
 
